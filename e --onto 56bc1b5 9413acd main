@@ -1,0 +1,23 @@
+[33m1046807[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m adding user-services and missing-reports services and models, fixing bugs in search_services.py
+[33m9413acd[m adding user-services and missing-reports services and models, fixing bugs in search_services.py
+[33m56bc1b5[m[33m ([m[1;31mcampus-lost-and-found/main[m[33m, [m[1;31mcampus-lost-and-found/HEAD[m[33m)[m fix bst bugs, fix claim.py , adding some features on claim_services , fix some bugs on item_services
+[33mf856c7d[m Merge pull request #4 from y0y9/search_service , search services edited
+[33md3fb28f[m[33m ([m[1;31mcampus-lost-and-found/search_service[m[33m)[m Create LinkedList inside each search method
+[33m5faf0a9[m Implement search service methods
+[33m95940dc[m Delete src/Claim.py
+[33m5f7da7b[m Merge pull request #3 from y0y9/Claim-feature
+[33m01b9ed1[m[33m ([m[1;31mcampus-lost-and-found/Claim-feature[m[33m)[m Add files via upload
+[33mb5509b8[m item_services features, fix queue bugs, add sorting algo by category
+[33m3a037af[m Update queue.py, fix bugs
+[33mf22d681[m Refactor Queue class to use linked list structure
+[33mb628eef[m BST, TreeNode added , fix some bugs on BST/traversal_functions
+[33m5411ef0[m Add Queue class with basic queue operations
+[33mdb450c8[m Merge pull request #2 from y0y9/user-feature
+[33m3df9103[m[33m ([m[1;31mcampus-lost-and-found/user-feature[m[33m)[m Remove temporary test code
+[33m057f1f7[m Add User class
+[33m63483d7[m Merge remote-tracking branch 'campus-lost-and-found/models-feature-item' merge items.py
+[33m58de782[m test linked-list, fix some bugs
+[33mee4720c[m complete algorithims folder, merge sort added
+[33m0d3c7c9[m[33m ([m[1;31mcampus-lost-and-found/models-feature-item[m[33m)[m I created class item with constructor that initializes the given attributes and string function to properly present the item information
+[33md627d37[m[33m ([m[1;31mcampus-lost-and-found/linked-list-feature[m[33m)[m finish linked list feature in DS folder
+[33m0c6d8b3[m initial commit

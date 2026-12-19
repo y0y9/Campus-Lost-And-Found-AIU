@@ -2,11 +2,15 @@ import random
 from datetime import datetime
 from data_structure.bst import BinarySearchTree as BST
 from models.missing_item_report import MissingItemReport
-from services.user_service import user_exists
+from services.user_service import ensure_user
+from database.repositories.missing_reports_repository import save_report,update_report_status_db,load_all_reports
 
 reports_tree = BST(key_attr="report_id")
 VALID_STATUSES = {"open", "matched", "closed"}
 
+def load_reports_from_db():
+    for report in load_all_reports():
+        reports_tree.insert(report)
 
 def generate_report_id():
     while True:
@@ -22,13 +26,18 @@ def create_missing_report(
     location_lost,
     identifying_details,
     date_lost=None,
-):
-    if user_id is None or not user_exists(user_id):
+    ):
+    
+    user = ensure_user(user_id)
+    if user is None:
         return None
-
+    user_id = user.user_id
+    
+    
     if date_lost is None:
         date_lost = datetime.now()
-
+    
+    
     report_id = generate_report_id()
     report = MissingItemReport(
         report_id=report_id,
@@ -44,6 +53,8 @@ def create_missing_report(
     inserted = reports_tree.insert(report)
     if not inserted:
         return None
+    if inserted :
+        save_report(report)
     return report
 
 
@@ -67,4 +78,5 @@ def update_report_status(report_id, new_status):
         return False
 
     report.status = status
+    update_report_status_db(report_id,report.status)
     return True

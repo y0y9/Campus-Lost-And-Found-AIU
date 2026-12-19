@@ -4,6 +4,7 @@ from models.item import Item
 from datetime import datetime as dt 
 import random
 from algorithms.sort import *
+from database.repositories.item_repository import delete_item_db,update_item_status_db,load_all_items,save_item
 
 items_tree = BST()
 
@@ -15,7 +16,7 @@ def random_id_generator(items_tree):
             return id
 
 
-def add_item(description , category , status , location_found , date_found=None):
+def add_item(description , category , location_found , status="stored" , date_found=None):
     if date_found == None :
         date_found = dt.now()
     
@@ -24,19 +25,22 @@ def add_item(description , category , status , location_found , date_found=None)
                 category=category, location_found=location_found ,
                 date_found=date_found, status=status)
     items_tree.insert(item)
+    save_item(item)
     return item
 
 
 def get_item(item_id):
-    item = items_tree.search(item_id=item_id)
+    item = items_tree.search(key=item_id)
     if item == None :
         return None
     return item
 
 
 def delete_item(item_id):
-    return items_tree.delete(item_id=item_id)
-
+    if items_tree.delete(item_id):
+        delete_item_db(item_id)
+        return True
+    return False
 
 def get_all_items():
     all_items = items_tree.in_order()
@@ -48,6 +52,10 @@ def get_all_items():
 #     all_items_sorted = merge_sort(all_items)
 #     return all_items_sorted
 
+def load_items_from_db():
+    items_tree.clear() if hasattr(items_tree, "clear") else None
+    for item in load_all_items():
+        items_tree.insert(item)
 
 def update_item_status(item_id,new_status):
     new_status = str(new_status).casefold()
@@ -57,6 +65,7 @@ def update_item_status(item_id,new_status):
     
     if new_status == "stored" or new_status == "claimed" or new_status == "disposed":
         item.status = new_status
+        update_item_status_db(item_id, item.status)
         return True
 
 

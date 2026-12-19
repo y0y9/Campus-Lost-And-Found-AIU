@@ -6,6 +6,8 @@ import random
 from data_structure.bst import BinarySearchTree as BST
 from datetime import datetime
 from services.item_services import get_all_items, update_item_status, get_item
+from services.user_service import ensure_user
+from database.repositories.claim_repository import ( save_claim, update_claim_status_db, load_all_claims, save_history_event, load_all_history,)
 
 claim_queue = Queue()
 claim_tree = BST(key_attr="claim_id")
@@ -16,6 +18,17 @@ claim_history = LinkedList()
 queue for requests, adding a claim request or remove
 tree for searching about request
 '''
+
+
+def load_claims_from_db():
+    for claim in load_all_claims():
+        claim_tree.insert(claim)
+        if str(claim.status).casefold() == "pending":
+            claim_queue.enqueue(claim)
+
+    for event in load_all_history():
+        claim_history.insert_end(event)
+
 
 def generate_claim_id():
     while True :
@@ -34,6 +47,11 @@ def create_claim(item_id, user_id, claim_date=None):
         return None
     
     # TODO: Validate user using UserService // comment down 
+    user = ensure_user(user_id)
+    if user is None:
+        return None
+    user_id = user.user_id
+
     if claim_date is None:
         claim_date = datetime.now()
         
@@ -50,6 +68,7 @@ def create_claim(item_id, user_id, claim_date=None):
     inserted = claim_tree.insert(claim)
     if not inserted:
         return None
+    save_claim(claim)
     claim_queue.enqueue(claim)
     add_history_event(
         claim_id,
@@ -104,6 +123,7 @@ def process_next_claim(staff_id=None):
     
     old_status = claim.status
     claim.status = "under_review"
+    update_claim_status_db(claim.claim_id, claim.status)
     
     add_history_event(
         claim.claim_id,
@@ -134,6 +154,7 @@ def verify_claim(claim_id, staff_id=None):
         return False
     
     claim.status = "verified"
+    update_claim_status_db(claim.claim_id, claim.status)
     
     add_history_event(
         claim_id,
@@ -149,11 +170,12 @@ def verify_claim(claim_id, staff_id=None):
 def reject_claim(claim_id, staff_id=None , reason = None):
     claim = get_claim_by_id(claim_id)
     
-    if claim is None or claim.status.lower() == "under_review":
+    if claim is None or claim.status.lower() != "under_review":
         return False
 
     old_status = claim.status 
     claim.status  = "rejected"
+    update_claim_status_db(claim.claim_id, claim.status)
     
     # add history event 
     add_history_event(
@@ -170,7 +192,7 @@ def reject_claim(claim_id, staff_id=None , reason = None):
 def add_history_event(claim_id, action, old_status=None, new_status=None, 
                     performed_by=None, details=None, item_old_status=None, item_new_status=None):
     
-    claim = get_claim_by_id(claim_id=claim_id)
+    claim = get_claim_by_id(claim_id)
     
     if claim is None :
         return False 
@@ -188,14 +210,15 @@ def add_history_event(claim_id, action, old_status=None, new_status=None,
         "item_new_status": item_new_status
     }
     claim_history.insert_end(event)
+    save_history_event(event)
     return True
 
 def get_claim_by_history(claim_id):
     results = LinkedList()
     
-    for event in claim_history:
-        if event["claim_id"] == claim_id:
-            results.insert_end(event)
-    
+    events = []
+    current = claim_history.head
+    while current is not None:
+        events.append(current.data)
+        current = current.next
     return results;
-

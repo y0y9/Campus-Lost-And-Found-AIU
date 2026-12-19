@@ -25,7 +25,7 @@ class Queue:
         if self._front is None:
             self._rear = None
         self._count -= 1
-        return removed_node.claim
+        return removed_node.data
 
     def peek(self):
         if self.is_empty():

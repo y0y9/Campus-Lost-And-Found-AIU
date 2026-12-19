@@ -4,50 +4,53 @@ class TreeNode:
         self.right = right
         self.data = data
 class BinarySearchTree:
-    def __init__(self, key_attr = "item_id"):
+    def __init__(self, key_attr="item_id"):
         self.root = None
         self.count = 0
-    
+        self.key_attr = key_attr
     
     def get_key(self, data):
         return getattr(data, self.key_attr)
-
-def insert(self, data):
-    if self.root is None:
-        self.root = TreeNode(data)
-        self.count += 1
-        return True
-    current = self.root
-    data_key = self.get_key(data)
-    while True:
-        
-        current_key = self.get_key(current.data)
-        if data_key == current_key:
-            return False
-        elif data_key < current_key:
-            if current.left is None:
-                current.left = TreeNode(data)
-                self.count += 1
-                return True
-            current = current.left
-        else:
-            if current.right is None:
-                current.right = TreeNode(data)
-                self.count += 1
-                return True
-            current = current.right
-
-def search(self, key):
-    current = self.root
-    while current is not None:
-        current_key = self.get_key(current.data)
-        if key == current_key:
-            return current.data
-        elif key < current_key:
-            current = current.left
-        else:
-            current = current.right
-    return None
+    
+    
+    
+    def insert(self, data):
+        if self.root is None:
+            self.root = TreeNode(data)
+            self.count += 1
+            return True
+        current = self.root
+        data_key = self.get_key(data)
+        while True:
+            current_key = self.get_key(current.data)
+            if data_key == current_key:
+                return False
+            elif data_key < current_key:
+                if current.left is None:
+                    current.left = TreeNode(data)
+                    self.count += 1
+                    return True
+                current = current.left
+            else:
+                if current.right is None:
+                    current.right = TreeNode(data)
+                    self.count += 1
+                    return True
+                current = current.right
+    
+    
+    
+    def search(self, key):
+        current = self.root
+        while current is not None:
+            current_key = self.get_key(current.data)
+            if key == current_key:
+                return current.data
+            elif key < current_key:
+                current = current.left
+            else:
+                current = current.right
+        return None
 
     def delete(self, item_id):
         if self.search(item_id) is None:
@@ -79,7 +82,6 @@ def search(self, key):
             node.data = m.data
             node.right = self.delete_node(node.right, m.data.item_id)
         return node
-
     def in_order(self):
         lst = []
         self.in_order_helper(self.root, lst)
@@ -121,3 +123,7 @@ def search(self, key):
 
     def size(self):
         return self.count
+    
+    def clear(self):
+        self.root = None
+        self.count = 0
